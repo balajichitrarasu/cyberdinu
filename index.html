@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBERDINU — Cyberpunk Snake</title>
+  <meta name="description" content="A dark cyberpunk snake game with levels, power-ups, leaderboard, and multiple food types. Built by Balaji Chitrarasu." />
+  <meta name="author" content="Balaji Chitrarasu" />
+  <meta property="og:title" content="CYBERDINU — Cyberpunk Snake Game" />
+  <meta property="og:description" content="Cyberpunk snake game with power-ups, levels, and leaderboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Scanline overlay -->
+<div class="scanlines"></div>
+<!-- Grid bg -->
+<div class="grid-bg"></div>
+
+<!-- Particles container -->
+<div id="particles"></div>
+
+<!-- ═══════════════ SCREENS ═══════════════ -->
+
+<!-- START SCREEN -->
+<div id="screen-start" class="screen active">
+  <div class="screen-inner">
+    <div class="logo-wrap">
+      <div class="logo-glitch" data-text="CYBERDINU">CYBERDINU</div>
+      <div class="logo-sub">CYBERPUNK EDITION</div>
+    </div>
+    <div class="menu-stats">
+      <div class="stat-pill">🏆 BEST: <span id="start-hiscore">0</span></div>
+      <div class="stat-pill">🎮 GAMES: <span id="start-games">0</span></div>
+    </div>
+    <div class="food-legend">
+      <div class="legend-title">FOOD TYPES</div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="dot dot-normal"></span><span>DATA CHIP <b>+1</b></span></div>
+        <div class="legend-item"><span class="dot dot-bonus"></span><span>CYBER CORE <b>+3</b></span></div>
+        <div class="legend-item"><span class="dot dot-rare"></span><span>QUANTUM BIT <b>+5</b></span></div>
+        <div class="legend-item"><span class="dot dot-mega"></span><span>NEURAL NODE <b>+10</b> ⚡</span></div>
+      </div>
+    </div>
+    <div class="powerup-legend">
+      <div class="legend-title">POWER-UPS</div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pu-icon pu-speed">⚡</span><span>SPEED BOOST</span></div>
+        <div class="legend-item"><span class="pu-icon pu-slow">🌀</span><span>SLOW MOTION</span></div>
+        <div class="legend-item"><span class="pu-icon pu-shield">🛡</span><span>GHOST SHIELD</span></div>
+        <div class="legend-item"><span class="pu-icon pu-score">💎</span><span>SCORE×2</span></div>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start">INITIALIZE ▶</button>
+    <button class="btn-secondary" id="btn-leaderboard-open">LEADERBOARD</button>
+    <div class="controls-hint">WASD / Arrow Keys · P = Pause</div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-block">
+      <div class="hud-label">SCORE</div>
+      <div class="hud-value" id="hud-score">0</div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-label">LEVEL</div>
+      <div class="hud-value hud-level" id="hud-level">1</div>
+      <div class="level-bar-wrap"><div class="level-bar" id="level-bar"></div></div>
+    </div>
+    <div class="hud-block hud-right">
+      <div class="hud-label">BEST</div>
+      <div class="hud-value" id="hud-best">0</div>
+    </div>
+  </div>
+
+  <!-- Active power-up bar -->
+  <div class="pu-bar" id="pu-bar" style="display:none">
+    <span id="pu-icon-active"></span>
+    <span id="pu-name-active"></span>
+    <div class="pu-timer-track"><div class="pu-timer-fill" id="pu-timer-fill"></div></div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <div id="pause-overlay" style="display:none">
+      <div class="pause-text">PAUSED</div>
+      <div class="pause-sub">Press P to resume</div>
+    </div>
+  </div>
+
+  <div class="bottom-hud">
+    <div class="lives-row" id="lives-row"></div>
+    <button class="btn-pause" id="btn-pause">⏸</button>
+  </div>
+</div>
+
+<!-- LEVEL UP SCREEN (overlay) -->
+<div id="screen-levelup" class="screen-overlay" style="display:none">
+  <div class="levelup-box">
+    <div class="levelup-label">LEVEL UP</div>
+    <div class="levelup-num" id="levelup-num">2</div>
+    <div class="levelup-desc" id="levelup-desc">Speed increased!</div>
+    <div class="levelup-bar"><div class="levelup-fill" id="levelup-fill"></div></div>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="screen-gameover" class="screen">
+  <div class="screen-inner">
+    <div class="go-title">SYSTEM CRASH</div>
+    <div class="go-sub">CONNECTION TERMINATED</div>
+    <div class="go-stats">
+      <div class="go-stat"><div class="go-stat-label">SCORE</div><div class="go-stat-val" id="go-score">0</div></div>
+      <div class="go-stat"><div class="go-stat-label">LEVEL</div><div class="go-stat-val" id="go-level">1</div></div>
+      <div class="go-stat"><div class="go-stat-label">BEST</div><div class="go-stat-val" id="go-best">0</div></div>
+      <div class="go-stat"><div class="go-stat-label">LENGTH</div><div class="go-stat-val" id="go-length">0</div></div>
+    </div>
+    <div id="new-record-badge" style="display:none" class="new-record">⚡ NEW RECORD ⚡</div>
+    <div class="name-entry" id="name-entry">
+      <div class="name-label">ENTER YOUR NAME</div>
+      <input type="text" id="player-name" maxlength="12" placeholder="ANONYMOUS" spellcheck="false"/>
+    </div>
+    <button class="btn-start" id="btn-submit">SAVE & RESTART</button>
+    <button class="btn-secondary" id="btn-skip">RESTART</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div id="screen-leaderboard" class="screen">
+  <div class="screen-inner">
+    <div class="lb-title">LEADERBOARD</div>
+    <div class="lb-subtitle">TOP OPERATORS</div>
+    <div class="lb-table" id="lb-table"></div>
+    <button class="btn-start" id="btn-lb-back">BACK</button>
+    <button class="btn-danger" id="btn-lb-clear">CLEAR DATA</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
